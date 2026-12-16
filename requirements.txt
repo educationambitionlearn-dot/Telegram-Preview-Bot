@@ -1,0 +1,4 @@
+python-telegram-bot>=22.0
+pillow>=11.0
+pillow-heif>=0.21
+python-dotenv>=1.0

@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local Bot API server: source checkout, binary, runtime data and databases
+telegram-bot-api/
+data/
+*.binlog
+# Folders the Bot API server names after the bot token
+[0-9]*:*/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

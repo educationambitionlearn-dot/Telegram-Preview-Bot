@@ -1,0 +1,21 @@
+{
+  "name": "Telegram Preview Bot",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y ffmpeg",
+  "containerEnv": {
+    "USE_LOCAL_API": "false"
+  },
+  "secrets": {
+    "TELEGRAM_BOT_TOKEN": {
+      "description": "Bot token from @BotFather"
+    },
+    "ALLOWED_USER_IDS": {
+      "description": "Your Telegram user ID (get it from @userinfobot)"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}
