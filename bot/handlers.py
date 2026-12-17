@@ -2,7 +2,7 @@ import asyncio
 import tempfile
 from pathlib import Path
 
-from telegram import Update, InputFile
+from telegram import InputFile, LinkPreviewOptions, Update
 from telegram.ext import ContextTypes
 
 from .config import ALLOWED_USER_IDS, PROCESSING_DELAY
@@ -10,6 +10,12 @@ from .files import (
     cleanup_python_files,
     delete_local_api_file,
     download_file_with_progress,
+)
+from .messages import (
+    help_text,
+    private_text,
+    send_as_file_text,
+    unsupported_text,
 )
 from .thumbnails import (
     create_image_thumbnail,
@@ -90,6 +96,10 @@ async def handle_document(
             return
 
     if not is_allowed_user(update):
+
+        if is_private_chat(update):
+            await reply_info(update, private_text())
+
         return
 
     document = update.message.document
@@ -100,6 +110,10 @@ async def handle_document(
     file_type = get_file_type(document)
 
     if file_type is None:
+
+        if is_private_chat(update):
+            await reply_info(update, unsupported_text())
+
         return
 
     original_name = document.file_name or (
@@ -304,3 +318,73 @@ async def error_handler(
         type(context.error).__name__,
         context.error,
     )
+
+
+# ============================================================
+# INFO REPLIES (text messages, unsupported files, photos/videos)
+# ============================================================
+
+def is_private_chat(update: Update) -> bool:
+
+    chat = update.effective_chat
+
+    return chat is not None and chat.type == "private"
+
+
+async def reply_info(update: Update, text: str):
+
+    try:
+
+        await update.message.reply_text(
+            text,
+            link_preview_options=LinkPreviewOptions(
+                is_disabled=True
+            ),
+        )
+
+    except Exception as error:
+
+        print(
+            f"ERROR sending info message: "
+            f"{type(error).__name__}: {error}"
+        )
+
+
+async def handle_text(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+):
+
+    if not update.message or not is_private_chat(update):
+        return
+
+    user = update.effective_user
+
+    if user is None or user.is_bot:
+        return
+
+    if not is_allowed_user(update):
+        await reply_info(update, private_text())
+        return
+
+    await reply_info(update, help_text())
+
+
+async def handle_photo_video(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+):
+
+    if not update.message or not is_private_chat(update):
+        return
+
+    user = update.effective_user
+
+    if user is None or user.is_bot:
+        return
+
+    if not is_allowed_user(update):
+        await reply_info(update, private_text())
+        return
+
+    await reply_info(update, send_as_file_text())

@@ -16,7 +16,12 @@ from .config import (
     LOG_LEVEL,
     USE_LOCAL_API,
 )
-from .handlers import error_handler, handle_document
+from .handlers import (
+    error_handler,
+    handle_document,
+    handle_photo_video,
+    handle_text,
+)
 from .server import (
     clean_local_api_data,
     start_local_api_server,
@@ -140,6 +145,22 @@ def main():
             MessageHandler(
                 filters.Document.ALL,
                 handle_document,
+            )
+        )
+
+        # Replies for text messages and compressed photos/videos (private chats)
+        application.add_handler(
+            MessageHandler(
+                filters.TEXT & filters.ChatType.PRIVATE,
+                handle_text,
+            )
+        )
+
+        application.add_handler(
+            MessageHandler(
+                (filters.PHOTO | filters.VIDEO)
+                & filters.ChatType.PRIVATE,
+                handle_photo_video,
             )
         )
 

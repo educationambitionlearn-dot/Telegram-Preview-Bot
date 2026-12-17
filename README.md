@@ -4,7 +4,7 @@ Adds a thumbnail preview to files that Telegram can't preview on its own.
 
 Send a file as a *document* (Attach → File) and the bot sends it back, unchanged, with a preview thumbnail.
 
-**Try it:** [@my_preview_bot](https://t.me/my_preview_bot). It may be offline at times, so you can also run your own copy (see below).
+**Try it:** [@my_preview_bot](https://t.me/my_preview_bot). It works for files up to 20 MB and may be offline at times. Need bigger files? Run your own copy (see below).
 
 | Format | Extensions |
 |---|---|
@@ -12,7 +12,7 @@ Send a file as a *document* (Attach → File) and the bot sends it back, unchang
 | JPEG images | `.jpg` `.jpeg` |
 | MP4 videos | `.mp4` |
 
-Other formats are ignored. More can be added in [`bot/thumbnails.py`](bot/thumbnails.py).
+Text messages, `/start` and unsupported files get a short reply that explains how the bot works. Edit the texts in [`bot/messages.py`](bot/messages.py). To support more formats, see [`bot/thumbnails.py`](bot/thumbnails.py).
 
 ## Quick start (files up to 20 MB)
 
@@ -67,7 +67,8 @@ Everything is explained in [`.env.example`](.env.example): access list, mode, de
 | Problem | Fix |
 |---|---|
 | `Permission denied` on `run.sh` | `chmod +x run.sh` |
-| Bot doesn't reply | Send the file **as a document**, in a supported format, from an ID in `ALLOWED_USER_IDS` |
+| Bot doesn't reply at all | It may be offline: check the logs. In groups it only handles supported files |
+| "This bot is private" | Your Telegram ID isn't in `ALLOWED_USER_IDS` |
 | `Telegram rejected the bot token` | Get a fresh token from @BotFather and update `.env` and your Codespaces secret (the secret wins over `.env`) |
 | Server setup fails | Read the error, or build it yourself with the [official guide](https://tdlib.github.io/telegram-bot-api/build.html), or set `USE_LOCAL_API=false` |
 | File too large | Over 20 MB needs the big-files setup above |
@@ -76,7 +77,7 @@ Everything is explained in [`.env.example`](.env.example): access list, mode, de
 
 - Keep your token and API hash in `.env` (git-ignored). Never share them.
 - If a token leaks, revoke it: @BotFather → `/mybots` → your bot → API Token → Revoke.
-- Set `ALLOWED_USER_IDS` so only you can use the bot.
+- Set `ALLOWED_USER_IDS` so only you can use the bot. Everyone else gets a "This bot is private" reply.
 
 ## License
 
